@@ -11,10 +11,11 @@
       "semanticCommitType": "fix"
     },
     {
-      "description": "Do not automerge breaking `gh-actions-lock` updates, which includes every v0.x release, as they can change how the lockfile is generated or verified",
+      "description": "Breaking `gh-actions-lock` updates, which includes every v0.x release, can change how the lockfile is generated or verified: no automerge, and release a major",
       "matchPackageNames": ["github/gh-actions-lock"],
       "matchJsonata": ["isBreaking = true"],
-      "automerge": false
+      "automerge": false,
+      "commitMessagePrefix": "fix(deps)!:"
     }
   ],
   "customManagers": [
