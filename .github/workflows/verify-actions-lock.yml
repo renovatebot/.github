@@ -3,19 +3,17 @@ name: verify-actions-lock
 # Reusable workflow: fails when `.github/workflows/actions.lock` is stale.
 #
 # Renovate regenerates the lockfile with the `gh actions-lock` release set in
-# `constraints.ghActionsLock` (see `default.json`). Keep the `version` default
-# below and the `verify/` action ref equal to that release, and bump all three
-# together: a newer CLI may reject or rewrite a lockfile the older one wrote.
+# `constraints.ghActionsLock` of this repository's `default.json`. Renovate
+# reads that preset from `main` on every run, so this workflow reads the
+# release from `main` too: bumping the constraint needs no new release of this
+# workflow and no update in the calling repositories.
+#
+# The `verify/` action verifies releases newer than its own `checksums.json`
+# through their build attestation, so its ref only needs to move for changes
+# to the action itself.
 
 on:
   workflow_call:
-    inputs:
-      version:
-        description: >-
-          `gh actions-lock` release to verify with. Must match the
-          `constraints.ghActionsLock` the repository's Renovate config uses.
-        type: string
-        default: v0.5.1
 
 permissions:
   contents: read
@@ -32,7 +30,17 @@ jobs:
           persist-credentials: false
           show-progress: false
 
+      - name: Read gh-actions-lock release
+        id: release
+        run: |
+          version="$(gh api repos/renovatebot/.github/contents/default.json \
+            -H 'Accept: application/vnd.github.raw' \
+            --jq '.constraints.ghActionsLock')"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
       - name: Verify actions.lock
         uses: github/gh-actions-lock@verify/v0.5.1
         with:
-          version: ${{ inputs.version }}
+          version: ${{ steps.release.outputs.version }}

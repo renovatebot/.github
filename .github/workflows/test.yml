@@ -9,7 +9,8 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.number || github.ref }}
-  cancel-in-progress: true
+  # don't cancel a running release on main
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 
 env:
   LOG_LEVEL: debug
@@ -102,10 +103,8 @@ jobs:
     timeout-minutes: 1
     if: always()
     steps:
-      - name: Fail for failed or skipped actions.lock verification
-        if: |
-          needs.verify-actions-lock.result == 'failure' ||
-          needs.verify-actions-lock.result == 'skipped'
+      - name: Fail for unsuccessful actions.lock verification
+        if: needs.verify-actions-lock.result != 'success'
         run: exit 1
       - name: Fail for failed or skipped lint
         if: |
@@ -117,3 +116,39 @@ jobs:
           needs.preset.result == 'failure' ||
           needs.preset.result == 'skipped'
         run: exit 1
+
+  release:
+    needs:
+      - preset-success
+    if: github.repository == 'renovatebot/.github' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    permissions:
+      contents: write
+      issues: write
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false # semantic-release pushes with its own token
+          fetch-depth: 0 # semantic-release needs the full history
+          filter: blob:none
+          show-progress: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6.1.1
+        with:
+          standalone: true
+
+      - name: Setup Node
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version-file: .node-version
+
+      - run: pnpm install
+
+      - name: semantic-release
+        run: pnpm semantic-release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

@@ -11,13 +11,12 @@ Repositories with a `.github/workflows/actions.lock` call the reusable workflow:
 ```yaml
 jobs:
   verify-actions-lock:
-    uses: renovatebot/.github/.github/workflows/verify-actions-lock.yml@main
+    uses: renovatebot/.github/.github/workflows/verify-actions-lock.yml@v1.0.0
 ```
 
+The workflow is released with semantic-release, and the preset automerges its updates.
+
 Renovate writes the lockfile with the `gh actions-lock` release in `constraints.ghActionsLock` (`default.json`).
-The workflow verifies with the same release, so bump these together:
-
-- `constraints.ghActionsLock` in `default.json`
-- the `version` input default and the `github/gh-actions-lock@verify/vX.Y.Z` ref in `.github/workflows/verify-actions-lock.yml`
-
-A repository that overrides `constraints.ghActionsLock` passes the same release as the `version` input.
+The workflow reads that release from `main` when it runs, so both always use the same release.
+Bumping the constraint needs no new workflow release and no change in the calling repositories.
+Repositories must not override `constraints.ghActionsLock`.
