@@ -15,9 +15,15 @@
       "versioning": "regex:^verify/v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$"
     },
     {
-      "description": "Breaking `gh-actions-lock` updates, which includes every v0.x release, can change how the lockfile is generated or verified: no automerge, and release a major",
+      "description": "Keep `constraints.ghActionsLock` and the `verify/` action ref on the same gh-actions-lock release",
       "matchPackageNames": ["github/gh-actions-lock"],
-      "matchJsonata": ["isBreaking = true"],
+      "groupName": "gh-actions-lock",
+      "minimumGroupSize": 2
+    },
+    {
+      "description": "Breaking `gh-actions-lock` updates, which includes every v0.x release, can change how the lockfile is generated or verified: no automerge, and release a major. Regex versioning (the `verify/` ref) only knows majors as breaking, so v0.x is matched explicitly to give both group members the same prefix",
+      "matchPackageNames": ["github/gh-actions-lock"],
+      "matchJsonata": ["isBreaking = true", "newMajor = 0"],
       "automerge": false,
       "commitMessagePrefix": "fix(deps)!:"
     }
