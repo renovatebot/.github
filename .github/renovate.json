@@ -8,11 +8,12 @@
       "semanticCommitType": "fix"
     },
     {
-      "description": "Track the `verify/vX.Y.Z` tags of the gh-actions-lock verify action",
+      "description": "Track the `verify/vX.Y.Z` tags of the gh-actions-lock verify action as semver, like `constraints.ghActionsLock`",
       "matchManagers": ["github-actions"],
       "matchPackageNames": ["github/gh-actions-lock"],
       "overrideDatasource": "github-tags",
-      "versioning": "regex:^verify/v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$"
+      "versionCompatibility": "^(?<compatibility>verify/)(?<version>v.+)$",
+      "versioning": "semver"
     },
     {
       "description": "Keep `constraints.ghActionsLock` and the `verify/` action ref on the same gh-actions-lock release",
@@ -21,9 +22,9 @@
       "minimumGroupSize": 2
     },
     {
-      "description": "Breaking `gh-actions-lock` updates, which includes every v0.x release, can change how the lockfile is generated or verified: no automerge, and release a major. Regex versioning (the `verify/` ref) only knows majors as breaking, so v0.x is matched explicitly to give both group members the same prefix",
+      "description": "Breaking `gh-actions-lock` updates, which includes every v0.x release, can change how the lockfile is generated or verified: no automerge, and release a major",
       "matchPackageNames": ["github/gh-actions-lock"],
-      "matchJsonata": ["isBreaking = true", "newMajor = 0"],
+      "matchJsonata": ["isBreaking = true"],
       "automerge": false,
       "commitMessagePrefix": "fix(deps)!:"
     }
@@ -35,7 +36,8 @@
       "managerFilePatterns": ["/^default\\.json$/"],
       "matchStrings": ["\"ghActionsLock\": \"(?<currentValue>v[^\"]+)\""],
       "datasourceTemplate": "github-releases",
-      "packageNameTemplate": "github/gh-actions-lock"
+      "packageNameTemplate": "github/gh-actions-lock",
+      "versioningTemplate": "semver"
     }
   ]
 }
