@@ -16,7 +16,7 @@
     "conventional-changelog-conventionalcommits": "9.3.1",
     "husky": "9.1.7",
     "lint-staged": "17.6.2",
-    "oxfmt": "0.79.0",
+    "oxfmt": "0.80.0",
     "semantic-release": "25.0.9"
   },
   "engines": {
