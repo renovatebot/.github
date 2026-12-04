@@ -44,8 +44,7 @@
         "!/^(?:ghcr.io/)?containerbase//",
         "!@renovatebot/*",
         "!@containerbase/*",
-        "!ghcr.io/renovatebot/**",
-        "!renovatebot/.github"
+        "!ghcr.io/renovatebot/**"
       ],
       "matchUpdateTypes": ["major"],
       "dependencyDashboardApproval": true
@@ -66,13 +65,6 @@
       "description": "Automerge some major updates.",
       "matchUpdateTypes": ["major"],
       "matchPackageNames": ["@containerbase/*", "containerbase/internal-tools"],
-      "automerge": true
-    },
-    {
-      "description": "Automerge the shared reusable workflows of renovatebot/.github",
-      "matchManagers": ["github-actions"],
-      "matchPackageNames": ["renovatebot/.github"],
-      "matchUpdateTypes": ["major", "minor", "patch"],
       "automerge": true
     },
     {

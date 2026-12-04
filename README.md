@@ -14,7 +14,7 @@ jobs:
     uses: renovatebot/.github/.github/workflows/verify-actions-lock.yml@v1.0.0
 ```
 
-The workflow is released with semantic-release, and the preset automerges its updates.
+The workflow is released with semantic-release, and the preset automerges its minor and patch updates.
 
 Renovate writes the lockfile with the `gh actions-lock` release in `constraints.ghActionsLock` (`default.json`).
 The workflow reads that release from `main` when it runs, so both always use the same release.
