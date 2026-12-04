@@ -8,16 +8,16 @@
       "semanticCommitType": "fix"
     },
     {
-      "description": "Track the `verify/vX.Y.Z` tags of the gh-actions-lock verify action as semver, like `constraints.ghActionsLock`",
+      "description": "Track the `verify/vX.Y.Z` tags of the gh-actions-lock verify action",
       "matchManagers": ["github-actions"],
       "matchPackageNames": ["github/gh-actions-lock"],
       "overrideDatasource": "github-tags",
-      "versionCompatibility": "^(?<compatibility>verify/)(?<version>v.+)$",
-      "versioning": "semver"
+      "versionCompatibility": "^(?<compatibility>verify/)(?<version>v.+)$"
     },
     {
       "description": "Keep `constraints.ghActionsLock` and the `verify/` action ref on the same gh-actions-lock release",
       "matchPackageNames": ["github/gh-actions-lock"],
+      "versioning": "semver",
       "groupName": "gh-actions-lock",
       "minimumGroupSize": 2
     },
@@ -36,8 +36,7 @@
       "managerFilePatterns": ["/^default\\.json$/"],
       "matchStrings": ["\"ghActionsLock\": \"(?<currentValue>v[^\"]+)\""],
       "datasourceTemplate": "github-releases",
-      "packageNameTemplate": "github/gh-actions-lock",
-      "versioningTemplate": "semver"
+      "packageNameTemplate": "github/gh-actions-lock"
     }
   ]
 }
