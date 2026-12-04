@@ -1,4 +1,42 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["local>renovatebot/.github"]
+  "extends": ["local>renovatebot/.github"],
+  "packageRules": [
+    {
+      "description": "Release the shared reusable workflow on any of its dependency updates",
+      "matchFileNames": [".github/workflows/verify-actions-lock.yml"],
+      "semanticCommitType": "fix"
+    },
+    {
+      "description": "Track the `verify/vX.Y.Z` tags of the gh-actions-lock verify action",
+      "matchManagers": ["github-actions"],
+      "matchPackageNames": ["github/gh-actions-lock"],
+      "overrideDatasource": "github-tags",
+      "versionCompatibility": "^(?<compatibility>verify/)(?<version>v.+)$"
+    },
+    {
+      "description": "Keep `constraints.ghActionsLock` and the `verify/` action ref on the same gh-actions-lock release",
+      "matchPackageNames": ["github/gh-actions-lock"],
+      "versioning": "semver",
+      "groupName": "gh-actions-lock",
+      "minimumGroupSize": 2
+    },
+    {
+      "description": "Breaking `gh-actions-lock` updates, which includes every v0.x release, can change how the lockfile is generated or verified: no automerge, and release a major",
+      "matchPackageNames": ["github/gh-actions-lock"],
+      "matchJsonata": ["isBreaking = true"],
+      "automerge": false,
+      "commitMessagePrefix": "fix(deps)!:"
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Update `constraints.ghActionsLock`, the gh-actions-lock release Renovate and the verify workflow use",
+      "managerFilePatterns": ["/^default\\.json$/"],
+      "matchStrings": ["\"ghActionsLock\": \"(?<currentValue>v[^\"]+)\""],
+      "datasourceTemplate": "github-releases",
+      "packageNameTemplate": "github/gh-actions-lock"
+    }
+  ]
 }
