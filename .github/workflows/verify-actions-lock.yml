@@ -1,0 +1,38 @@
+name: verify-actions-lock
+
+# Reusable workflow: fails when `.github/workflows/actions.lock` is stale.
+#
+# Renovate regenerates the lockfile with the `gh actions-lock` release set in
+# `constraints.ghActionsLock` (see `default.json`). Keep the `version` default
+# below and the `verify/` action ref equal to that release, and bump all three
+# together: a newer CLI may reject or rewrite a lockfile the older one wrote.
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: >-
+          `gh actions-lock` release to verify with. Must match the
+          `constraints.ghActionsLock` the repository's Renovate config uses.
+        type: string
+        default: v0.5.1
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          show-progress: false
+
+      - name: Verify actions.lock
+        uses: github/gh-actions-lock@verify/v0.5.1
+        with:
+          version: ${{ inputs.version }}
