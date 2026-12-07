@@ -3,11 +3,6 @@
   "extends": ["local>renovatebot/.github"],
   "packageRules": [
     {
-      "description": "Release the shared reusable workflow on any of its dependency updates",
-      "matchFileNames": [".github/workflows/verify-actions-lock.yml"],
-      "semanticCommitType": "fix"
-    },
-    {
       "description": "Track the `verify/vX.Y.Z` tags of the gh-actions-lock verify action",
       "matchManagers": ["github-actions"],
       "matchPackageNames": ["github/gh-actions-lock"],
@@ -22,11 +17,10 @@
       "minimumGroupSize": 2
     },
     {
-      "description": "Breaking `gh-actions-lock` updates, which includes every v0.x release, can change how the lockfile is generated or verified: no automerge, and release a major",
+      "description": "Do not automerge breaking `gh-actions-lock` updates, which includes every v0.x release, as they can change how the lockfile is generated or verified",
       "matchPackageNames": ["github/gh-actions-lock"],
       "matchJsonata": ["isBreaking = true"],
-      "automerge": false,
-      "commitMessagePrefix": "fix(deps)!:"
+      "automerge": false
     }
   ],
   "customManagers": [
