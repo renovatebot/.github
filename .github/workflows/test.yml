@@ -90,14 +90,21 @@ jobs:
       - name: Check for config migrations
         run: git diff --color --exit-code
 
+  verify-actions-lock:
+    uses: ./.github/workflows/verify-actions-lock.yml # zizmor: ignore[self-repository]
+
   preset-success:
     runs-on: ubuntu-latest
     needs:
       - preset
       - lint
+      - verify-actions-lock
     timeout-minutes: 1
     if: always()
     steps:
+      - name: Fail for unsuccessful actions.lock verification
+        if: needs.verify-actions-lock.result != 'success'
+        run: exit 1
       - name: Fail for failed or skipped lint
         if: |
           needs.lint.result == 'failure' ||
