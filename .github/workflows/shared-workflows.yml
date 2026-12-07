@@ -1,0 +1,37 @@
+name: shared-workflows
+
+# Advances the `shared-workflows` branch to `main` whenever a shared reusable
+# workflow changes. Callers pin `@<sha> # shared-workflows`, so they only get
+# digest updates for changes to those workflows, not for every commit on main.
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/verify-actions-lock.yml
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  advance:
+    if: github.repository == 'renovatebot/.github'
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v7.0.1 # zizmor: ignore[artipacked] pushes the shared-workflows branch
+        with:
+          show-progress: false
+
+      - name: Advance shared-workflows branch
+        run: git push origin HEAD:refs/heads/shared-workflows

@@ -74,13 +74,6 @@
       "automerge": false
     },
     {
-      "description": "Update the digest pins (`@<sha> # main`) of the shared reusable workflows of renovatebot/.github only monthly",
-      "matchManagers": ["github-actions"],
-      "matchPackageNames": ["renovatebot/.github"],
-      "matchUpdateTypes": ["digest"],
-      "extends": ["schedule:monthly"]
-    },
-    {
       "description": "Group prettier packages",
       "matchPackageNames": ["prettier", "@prettier/*", "prettier-plugin-*"],
       "groupName": "prettier packages"
