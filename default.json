@@ -21,6 +21,9 @@
   "statusCheckWhen": {
     "artifactError": "always"
   },
+  "dependencyDashboard": {
+    "pinned": true
+  },
   "packageRules": [
     {
       "description": "Pin digests for dockerfile and docker-compose managers",
