@@ -2,7 +2,10 @@ name: test
 
 on:
   push:
+    branches:
+      - main
   pull_request:
+  merge_group:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.number || github.ref }}
@@ -18,48 +21,74 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      # node and pnpm come from the setup actions, so `mise exec` must not
+      # install them again
+      MISE_EXEC_AUTO_INSTALL: 'false'
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/checkout@v7.0.1
         with:
+          persist-credentials: false
           show-progress: false
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+        uses: pnpm/action-setup@v6.1.1
         with:
           standalone: true
 
       - name: Setup Node
-        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version-file: .node-version
           cache: pnpm
 
       - run: pnpm install
-      - run: pnpm prettier
+      - run: pnpm oxfmt
+
+      - name: Install the workflow linters
+        uses: jdx/mise-action@v5.6.0
+        with:
+          install_args: jactionlint shellcheck zizmor
+
+      - name: Check workflow files
+        run: mise exec -- jactionlint --color
+
+      - name: Run zizmor
+        run: mise exec -- zizmor --format github .github/
+        env:
+          GH_TOKEN: ${{ github.token }}
 
   preset:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     container:
-      image: ghcr.io/renovatebot/renovate:44.141.0@sha256:6165430f0c4d62efd109d2c25d239798232c78b3eb199ad9f68e18cefc8102bc
+      image: ghcr.io/renovatebot/renovate:44.264.1@sha256:35777dd4aa87beee05ba64c7728a2c5e3c70687fdb654909710bac93c697efd1
       # github hosted runners are running as `1001:127` (ubuntu:docker)
       options: -u 1001:0 --group-add 1000 --group-add 12021 --group-add 127
+    env:
+      FORCE_COLOR: '1'
 
     strategy:
+      fail-fast: false
       matrix:
         file:
           - default
           - renovate-config
           - merge-queue
+          - weekly-docs-references
           - .github/renovate
 
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/checkout@v7.0.1
         with:
+          persist-credentials: false
           show-progress: false
 
       - name: testing ${{ matrix.file }}
-        run: renovate-config-validator --no-global ${{ matrix.file }}.json
+        run: renovate-config-validator --no-global --strict --migrate ${{ matrix.file }}.json
+
+      - name: Check for config migrations
+        run: git diff --color --exit-code
 
   preset-success:
     runs-on: ubuntu-latest
