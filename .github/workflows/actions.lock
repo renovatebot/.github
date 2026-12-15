@@ -6,7 +6,7 @@ workflows:
     '.github/workflows/test.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v7.2.0'
-        - 'jdx/mise-action@v5.6.0'
+        - 'jdx/mise-action@v5.6.1'
         - 'pnpm/action-setup@v6.1.1'
 dependencies:
     'actions/checkout@v7.0.1':
@@ -19,9 +19,9 @@ dependencies:
         commit: 'sha1-8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce'
         owner_id: 44036562
         repo_id: 189476904
-    'jdx/mise-action@v5.6.0':
-        ref: 'v5.6.0'
-        commit: 'sha1-138657d3802327733c2c415677eb495ff96a46ca'
+    'jdx/mise-action@v5.6.1':
+        ref: 'v5.6.1'
+        commit: 'sha1-ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd'
         owner_id: 216188
         repo_id: 738284564
     'pnpm/action-setup@v6.1.1':
