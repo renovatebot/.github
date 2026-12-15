@@ -22,7 +22,8 @@
     "artifactError": "always"
   },
   "dependencyDashboard": {
-    "pinned": true
+    "pinned": true,
+    "groupByBaseBranch": true
   },
   "packageRules": [
     {
